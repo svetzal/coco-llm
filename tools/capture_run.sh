@@ -29,6 +29,9 @@
 #                   the recording is already at Retina pixel density)
 #   --out DIR       where the files go (default build/captures)
 #   --quit          stop XRoar when the recording ends
+#   --attach        record the XRoar already running instead of launching one:
+#                   a demo that trained itself and parked, or one a person
+#                   set up by hand. No launch command is needed after --
 #
 # Needs Screen Recording permission for the shell that runs it; macOS asks
 # once. --keys also needs Accessibility permission for the app running the
@@ -40,10 +43,11 @@
 set -euo pipefail
 
 NAME=""; SECONDS_TO_RECORD=120; SETTLE=1; SCALE=1; OUT=build/captures; QUIT=0; GEOM="640x480+80+80"; RECT=""
-WAIT_STILL=0; WAIT_MAX=900
+WAIT_STILL=0; WAIT_MAX=900; ATTACH=0
 KEYS=()
 while [ $# -gt 0 ]; do
   case "$1" in
+    --attach) ATTACH=1; shift ;;
     --geometry) GEOM="$2"; shift 2 ;;
     --rect) RECT="$2"; shift 2 ;;
     --seconds) SECONDS_TO_RECORD="$2"; shift 2 ;;
@@ -61,11 +65,14 @@ while [ $# -gt 0 ]; do
   esac
 done
 [ -n "$NAME" ] || { echo "usage: $0 NAME [options] -- <launch command>" >&2; exit 2; }
-[ $# -gt 0 ] || { echo "no launch command after --" >&2; exit 2; }
-
-if pgrep -x xroar >/dev/null; then
-  echo "an XRoar is already running; quit it first so the recording is of this run" >&2
-  exit 1
+if [ "$ATTACH" = 1 ]; then
+  pgrep -x xroar >/dev/null || { echo "--attach: no XRoar is running" >&2; exit 1; }
+else
+  [ $# -gt 0 ] || { echo "no launch command after --" >&2; exit 2; }
+  if pgrep -x xroar >/dev/null; then
+    echo "an XRoar is already running; quit it first so the recording is of this run, or --attach to record it" >&2
+    exit 1
+  fi
 fi
 mkdir -p "$OUT"
 MOV="$OUT/$NAME.mov"; MP4="$OUT/$NAME.mp4"; META="$OUT/$NAME.json"
@@ -75,17 +82,22 @@ rm -f "$MOV" "$MP4"
 # Makefile takes the emulator from $XROAR, which reaches every nested make;
 # the wrapper below is what it runs.
 RECT_GIVEN="$RECT"
-if [ -z "$RECT" ]; then
-  # The make targets test that $XROAR is an executable, so options cannot ride
-  # in the variable; a wrapper adds them.
-  WRAP="$OUT/.xroar-placed"
-  printf '#!/bin/sh\nexec %s -geometry %s "$@"\n' "$(command -v xroar)" "$GEOM" > "$WRAP"
-  chmod +x "$WRAP"
-  export XROAR="$WRAP"
-fi
-echo "launch: $*"
 STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-"$@" >/dev/null 2>&1 &
+if [ "$ATTACH" = 1 ]; then
+  echo "attached to the running XRoar"
+  set -- "(attached to a running XRoar)"
+else
+  if [ -z "$RECT" ]; then
+    # The make targets test that $XROAR is an executable, so options cannot ride
+    # in the variable; a wrapper adds them.
+    WRAP="$OUT/.xroar-placed"
+    printf '#!/bin/sh\nexec %s -geometry %s "$@"\n' "$(command -v xroar)" "$GEOM" > "$WRAP"
+    chmod +x "$WRAP"
+    export XROAR="$WRAP"
+  fi
+  echo "launch: $*"
+  "$@" >/dev/null 2>&1 &
+fi
 
 # Wait for the emulator to be running, then ask the window server where its
 # window is. The geometry option sets the size but macOS places the window,
@@ -111,11 +123,18 @@ echo "window: $RECT"
 # Wait for the screen to stop changing: a hash of a still of the window every
 # two seconds, until it has repeated for long enough.
 if [ "$WAIT_STILL" -gt 0 ]; then
-  STILL_PNG="$OUT/.still-$NAME.png"
+  # An absolute path without a leading dot: screencapture refuses both.
+  STILL_PNG="$(cd "$OUT" && pwd)/still-$NAME.png"
   LAST=""; STILL_FOR=0; WAITED=0
   while [ "$STILL_FOR" -lt "$WAIT_STILL" ]; do
     sleep 2; WAITED=$((WAITED + 2))
-    screencapture -x -R "$RECT" "$STILL_PNG"
+    # A still can fail while the display is asleep or a space is switching;
+    # that is not the demo changing, so try again rather than give up.
+    if ! screencapture -x -R "$RECT" "$STILL_PNG" 2>/dev/null; then
+      STILL_FOR=0; LAST=""
+      if [ "$WAITED" -ge "$WAIT_MAX" ]; then echo "could not take a still of the window" >&2; exit 1; fi
+      continue
+    fi
     NOW=$(md5 -q "$STILL_PNG")
     if [ "$NOW" = "$LAST" ]; then STILL_FOR=$((STILL_FOR + 2)); else STILL_FOR=0; fi
     LAST="$NOW"
