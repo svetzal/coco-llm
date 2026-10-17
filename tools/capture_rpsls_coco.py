@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -39,11 +38,7 @@ from rpsls import MOVES
 BINARY = ROOT / "build" / "coco-rpsls.bin"
 SYMBOLS = ROOT / "build" / "coco-rpsls.sym"
 DEFAULT_OUTPUT = ROOT / "experiments" / "data" / "EXP-013-captures.jsonl"
-APP_XROAR = Path("/Applications/XRoar.app/Contents/MacOS/xroar")
-DEFAULT_XROAR = Path(
-    os.environ.get("XROAR")
-    or (str(APP_XROAR) if APP_XROAR.is_file() else shutil.which("xroar") or "xroar")
-)
+DEFAULT_XROAR = Path(shutil.which("xroar") or "/opt/homebrew/opt/xroar/bin/xroar")
 BASIC_ROM = ROOT / "build" / "roms" / "bas11.rom"
 EXTENDED_ROM = ROOT / "build" / "roms" / "extbas10.rom"
 

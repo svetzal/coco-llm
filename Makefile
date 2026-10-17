@@ -5,8 +5,8 @@ UV ?= uv
 LWASM ?= lwasm
 SIM6809 := .tools/6809/bin/6809
 SIM6809_REV := 546c8d2efc7d30cecb5afe9bc05e683a4bfbd672
-# XRoar: prefer the macOS app, then PATH; XROAR remains overridable.
-XROAR ?= $(or $(wildcard /Applications/XRoar.app/Contents/MacOS/xroar),$(shell command -v xroar 2>/dev/null),xroar)
+# XRoar: whatever is on PATH, else Homebrew's keg on Apple silicon.
+XROAR ?= $(or $(shell command -v xroar 2>/dev/null),/opt/homebrew/opt/xroar/bin/xroar)
 # The Tandy ROM images are copyrighted and not in this repository. Point
 # these at your own MAME-style archives (cocoe.zip holds bas11.rom and
 # extbas10.rom; coco3.zip holds coco3.rom). The defaults are the author's.
@@ -60,7 +60,7 @@ STAGE_BINARIES := build/coco-llm-exp5.bin \
 stage: $(STAGE_BINARIES) build/coco-llm-exp7.bin build/coco-melody-demo-6309.bin \
 		build/roms/.coco1-roms build/roms/.coco3-rom
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	@for binary in $(STAGE_BINARIES); do \
 		nohup $(XROAR) -machine cocous -ram 32 \
 			-bas $(COCO_BASIC_ROM) -extbas $(COCO_EXTBASIC_ROM) \
@@ -85,7 +85,7 @@ stage: $(STAGE_BINARIES) build/coco-llm-exp7.bin build/coco-melody-demo-6309.bin
 # underneath for the switch to block 2's slides.
 block1: build/coco-llm.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	@open presentation/deck/index.html
 	@echo "BLOCK 1 - WATCH IT WORK - deck opened, launching EXP-004 in"
 	@echo "front of the room. It starts training from random weights the"
@@ -102,7 +102,7 @@ block2:
 
 block3: build/coco-llm.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	@echo "BLOCK 3 - A LITTLE 6809 ASSEMBLY - normally a window switch:"
 	@echo "EXP-004 has been training since block 1. This launches a"
 	@echo "FRESH run (launch = reset) - the recovery if that window died."
@@ -113,7 +113,7 @@ block3: build/coco-llm.bin build/roms/.coco1-roms
 
 block4: build/coco-llm-exp5.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	@echo "BLOCK 4 - THE PROMPT - EXP-005 trains itself, parks at"
 	@echo "PRESS ANY KEY. Up/Down chooses a prompt, Enter generates."
 	@nohup $(XROAR) -machine cocous -ram 32 \
@@ -123,7 +123,7 @@ block4: build/coco-llm-exp5.bin build/roms/.coco1-roms
 
 block5: build/coco-llm-exp7.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	@echo "BLOCK 5 - THE SIZE - EXP-007 parks at the completion editor."
 	@echo "Right Arrow predicts and accepts, Up/Down choose, Clear resets."
 	@nohup $(XROAR) -machine cocous -ram 64 \
@@ -133,7 +133,7 @@ block5: build/coco-llm-exp7.bin build/roms/.coco1-roms
 
 block6: build/coco-titles.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	@echo "BLOCK 6 - NEVER EXISTED - EXP-012 parks showing titles."
 	@echo "Any key deals sixteen fresh ones."
 	@nohup $(XROAR) -machine cocous -ram 32 \
@@ -146,7 +146,7 @@ block7:
 
 block8: build/coco-rpsls.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	@echo "BLOCK 8 - YOU PLAY IT - EXP-013 parks at the RPSLS keys."
 	@echo "1-5 throw, R forgets everything. Press R before the talk."
 	@nohup $(XROAR) -machine cocous -ram 32 \
@@ -159,7 +159,7 @@ block8: build/coco-rpsls.bin build/roms/.coco1-roms
 # slide names it. block9-coco1 is the CoCo 1 build, the fallback.
 block9: build/coco-melody-demo-6309.bin build/roms/.coco3-rom
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	@echo "BLOCK 9 - A TOKEN IS A NOTE - EXP-010 on a 6309 CoCo 3, named on"
 	@echo "the chip slide. Parks at YOU SEED - MODEL CONTINUES. 1-7 enter"
 	@echo "notes, - holds, . rests, 0 erases, Enter composes, then performs"
@@ -170,7 +170,7 @@ block9: build/coco-melody-demo-6309.bin build/roms/.coco3-rom
 
 block9-coco1: build/coco-melody-demo.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	@echo "BLOCK 9 - A TOKEN IS A NOTE - the CoCo 1 build, 4,566 Hz. The"
 	@echo "fallback: say so if it is the one playing. Same keys as block9."
 	@nohup $(XROAR) -machine cocous -ram 32 \
@@ -255,7 +255,7 @@ xroar-test-attention: build/coco-attention.bin build/coco-attention.sym \
 
 xroar-attention: build/coco-attention.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine cocous -ram 32 \
 		-bas $(COCO_BASIC_ROM) -extbas $(COCO_EXTBASIC_ROM) \
 		-ratelimit -run build/coco-attention.bin
@@ -385,12 +385,12 @@ exp015-test: build/exp015/music-fast.bin build/exp015/music-6309.bin \
 
 xroar-exp015-fast: build/exp015/music-fast.bin build/roms/.coco3-rom
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine coco3 -extbas $(COCO3_ROM) -ratelimit -run $<
 
 xroar-exp015-6309: build/exp015/music-6309.bin build/roms/.coco3-rom
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine coco3h -extbas $(COCO3_ROM) -ratelimit -run $<
 
 exp015: exp015-bin exp015-wav exp015-test
@@ -658,7 +658,7 @@ rpsls-test: build/rpsls-fresh-test.asm build/rpsls-parity-test.asm \
 
 xroar-rpsls: build/coco-rpsls.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine cocous -ram 32 \
 		-bas $(COCO_BASIC_ROM) -extbas $(COCO_EXTBASIC_ROM) \
 		-ratelimit -run build/coco-rpsls.bin
@@ -704,7 +704,7 @@ titles-test: build/titles-parity-test.asm $(SIM6809)
 
 xroar-titles: build/coco-titles.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine cocous -ram 32 \
 		-bas $(COCO_BASIC_ROM) -extbas $(COCO_EXTBASIC_ROM) \
 		-ratelimit -run build/coco-titles.bin
@@ -819,7 +819,7 @@ exp010-demo-test: build/demo-parity-test.asm $(SIM6809)
 
 xroar-melody: build/coco-melody-demo.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine cocous -ram 32 \
 		-bas $(COCO_BASIC_ROM) -extbas $(COCO_EXTBASIC_ROM) \
 		-ratelimit -run build/coco-melody-demo.bin
@@ -846,7 +846,7 @@ xroar-test-music: build/coco-music.bin build/coco-music.sym build/roms/.coco1-ro
 
 xroar-music: build/coco-music.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine cocous -ram 32 \
 		-bas $(COCO_BASIC_ROM) -extbas $(COCO_EXTBASIC_ROM) \
 		-ratelimit -run build/coco-music.bin
@@ -910,14 +910,14 @@ xroar-test-exp5: build/coco-llm-exp5.bin build/coco-llm-exp5.sym \
 
 xroar: build/coco-llm.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine cocous -ram 32 \
 		-bas $(COCO_BASIC_ROM) -extbas $(COCO_EXTBASIC_ROM) \
 		-ratelimit -run build/coco-llm.bin
 
 xroar-exp5: build/coco-llm-exp5.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine cocous -ram 32 \
 		-bas $(COCO_BASIC_ROM) -extbas $(COCO_EXTBASIC_ROM) \
 		-ratelimit -run build/coco-llm-exp5.bin
@@ -933,7 +933,7 @@ xroar-test-exp6: build/coco-llm-exp6.bin build/coco-llm-exp6.sym \
 
 xroar-exp6: build/coco-llm-exp6.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine cocous -ram 32 \
 		-bas $(COCO_BASIC_ROM) -extbas $(COCO_EXTBASIC_ROM) \
 		-ratelimit -run build/coco-llm-exp6.bin
@@ -949,7 +949,7 @@ xroar-test-exp7: build/coco-llm-exp7.bin build/coco-llm-exp7.sym \
 
 xroar-exp7: build/coco-llm-exp7.bin build/roms/.coco1-roms
 	@test -x "$(XROAR)" || \
-		(echo "Install XRoar.app in /Applications or set XROAR=/path/to/xroar" && exit 1)
+		(echo "Install XRoar first: brew install xroar" && exit 1)
 	$(XROAR) -machine cocous -ram 64 \
 		-bas $(COCO_BASIC_ROM) -extbas $(COCO_EXTBASIC_ROM) \
 		-ratelimit -run build/coco-llm-exp7.bin

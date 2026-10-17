@@ -31,10 +31,7 @@ def symbol_address(symbols: Path, name: str) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    app_xroar = Path("/Applications/XRoar.app/Contents/MacOS/xroar")
-    parser.add_argument(
-        "--xroar", default=str(app_xroar) if app_xroar.is_file() else "xroar"
-    )
+    parser.add_argument("--xroar", default="xroar")
     parser.add_argument("--binary", required=True, type=Path)
     parser.add_argument("--symbols", required=True, type=Path)
     parser.add_argument("--basic-rom", required=True, type=Path)

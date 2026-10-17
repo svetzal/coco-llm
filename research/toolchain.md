@@ -65,11 +65,10 @@ the CoCo 3), whose default is the author's own copy. The CoCo 1 set:
 
 XRoar recognizes both checksums as valid firmware. `make xroar` extracts them
 into the ignored build directory and runs the real DECB program in a 32K NTSC
-CoCo 1 profile with the stock-rate limiter enabled. On macOS, install
-`XRoar.app` in `/Applications`. The project prefers that app over `PATH`;
-set `XROAR=/path/to/xroar` to override it. Then run:
+CoCo 1 profile with the stock-rate limiter enabled. Install XRoar with:
 
 ```sh
+brew install xroar
 make xroar
 ```
 
