@@ -10,7 +10,7 @@ tags:
   - learning
 ---
 
-[Last post](https://stacey.vetzal.ca/2026/2026-09-23-twenty-epochs-then-the-assembly/) covered:
+[Last post](https://stacey.vetzal.ca/2026/2026-10-17-twenty-epochs-then-the-assembly/) covered:
 
 - Twenty passes through the 58 examples. Repeating a token goes first, the shape of a name comes second, and copying the training data arrives last. The loss falls the whole way and cannot tell you any of that.
 - What the run costs. 302,760 multiplies, and a trainer bigger than the model it trains.
