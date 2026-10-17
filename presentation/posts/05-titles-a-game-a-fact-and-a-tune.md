@@ -57,7 +57,17 @@ Here it is dealing, recorded from the emulator at the real clock rate. A screen 
 The emulator dealing two screens of sixteen invented titles.
 </video>
 
-The Mac trained the 400 bytes, and it stopped at eleven epochs because the CoCo adds up a score in sixteen bits, and [at twelve epochs the scores get big enough to wrap around](https://github.com/svetzal/coco-llm/blob/main/experiments/EXP-012-episode-titles.md#L261-L293). Training longer would put the two machines out of step. A model trained for sixty epochs prefers THE something OF something, the shape that dominates the real list; the eleven-epoch one leans on bare names. How well this thing writes is limited by how long it can be trained before a sixteen-bit number overflows.
+The Mac trained the model for eleven epochs. That limit affects the output: compared with a sixty-epoch reference run, it produces more bare-name shapes and fewer THE something OF something shapes.
+
+<aside class="hardware-detail" aria-labelledby="titles-score-width-title">
+
+<h3 id="titles-score-width-title">Inside the 6809: when a score outgrows sixteen bits</h3>
+
+The CoCo adds each score in sixteen bits. In this title model, [the twelve-epoch run exceeded that range](https://github.com/svetzal/coco-llm/blob/main/experiments/EXP-012-episode-titles.md#L261-L293), so the score could wrap and disagree with the wider reference arithmetic. I capped training at eleven epochs to keep the two implementations in agreement.
+
+The [exporter's score-bound calculation](https://github.com/svetzal/coco-llm/blob/main/tools/export_exp_012.py#L55-L81) examines every pair of context tokens and measures the largest score magnitude. This checks a numeric limit, not title quality. The [shared forward pass](https://github.com/svetzal/coco-llm/blob/main/src/6809/model_forward.asm#L63-L114) contains the score accumulation that imposes the limit.
+
+</aside>
 
 The learned parameters occupy 400 bytes. The dictionary and constraints are separate, written components, and the result depends on all of them. These titles would be errors in an episode catalogue; for this demonstration, invention is the task.
 
@@ -139,7 +149,23 @@ Here is one, with sound. This is the CoCo 1 build under the emulator at the real
 The emulator composing a tune from an eight-note seed and playing it.
 </video>
 
+<aside class="hardware-detail" aria-labelledby="steady-clock-title">
+
+<h3 id="steady-clock-title">Inside the 6809 / 6309: a steady sample clock</h3>
+
 The performance is its own experiment, and it was heard on the CoCo 3 through a Commodore 1703 monitor on 6 September 2026. The first player had a warble on the melody, and [EXP-018, the steady sample clock](https://github.com/svetzal/coco-llm/blob/main/experiments/EXP-018-steady-sample-clock.md), removed it by making every sample cost the same number of cycles. On the 6309 at the fast clock that is 11,188 samples a second; the CoCo 1 build plays the same tune at 4,566.
+
+The [sample loop](https://github.com/svetzal/coco-llm/blob/main/src/6809/steady_player.asm#L194-L243) writes a sample to the sound hardware, then either applies a scheduled event or takes a padding path of equal duration. Its event decision starts with:
+
+```text
+                sta     PIA1_DA
+                dec     <tick_samples
+                bne     idle
+```
+
+`STA` writes the sample. `DEC` counts down to the next event; `BNE` takes the idle path while the count is nonzero. Padding that path keeps the next sample on time even when there is no event to apply. The source carries separate cycle counts and padding for the 6809 and 6309. The [cycle-path checker](https://github.com/svetzal/coco-llm/blob/main/tools/music_cycle_budget.py) supports inspection of those processor timings.
+
+</aside>
 
 ## The same thing, in the usual symbols
 

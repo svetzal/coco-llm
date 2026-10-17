@@ -4,6 +4,25 @@ Drafts of the blog series, in the order of [`../series-outline.md`](../series-ou
 Each post's frontmatter follows the blog's own; `published: false` until it
 moves to the blog repository.
 
+## Hardware implementation asides
+
+Keep the model explanation continuous. Put processor instructions, assembly
+examples, memory mapping, packing and cycle accounting in visible, expanded
+`<aside class="hardware-detail" aria-labelledby="unique-title-id">` regions.
+Give each a matching heading ID and an "Inside the 6809" or "Inside the
+6809 / 6309" heading appropriate to its contents.
+
+A reader who skips every hardware aside must still be able to follow the
+model's inputs, state changes and resulting behaviour. Keep model concepts,
+training provenance and consequences for output in the main text; explain
+how the processor implements them inside the aside.
+
+Link implementation explanations directly to the relevant source routine,
+test or measurement record, with verified line ranges or section anchors.
+Use short, exact assembly excerpts and explain their instructions. Keep the
+full routine in the linked repository rather than copying it into the post.
+Do not use the hardware label for model mathematics or ordinary sample output.
+
 ## Figures
 
 Figures are SVG, drawn in the deck's own palette and type: black ink on the

@@ -87,7 +87,26 @@ Its shape against the marketing model:
 | context window | 2 tokens | 5 |
 | trained on | this machine | the Mac, once |
 
-The vocabulary is 255 because a token identifier is one byte, and that byte has to cover everything. One seat for the boundary, six for punctuation, and 248 for the words the sentences use most. A period is a token, sitting in the window like any word. That lets training associate punctuation with the end of a sentence and with what follows it. I chose what counts as a token, the same way I chose whole words back in post one. The 32,385 parameters ship as 16,193 bytes, two to a byte, and unpack into the memory where BASIC's ROM normally sits.
+The vocabulary is 255 because a token identifier is one byte, and that byte has to cover everything. One seat for the boundary, six for punctuation, and 248 for the words the sentences use most. A period is a token, sitting in the window like any word. That lets training associate punctuation with the end of a sentence and with what follows it. I chose what counts as a token, the same way I chose whole words back in post one.
+
+<aside class="hardware-detail" aria-labelledby="completion-memory-title">
+
+<h3 id="completion-memory-title">Inside the 6809: fitting the weights into RAM</h3>
+
+The 32,385 parameters ship as 16,193 bytes, two four-bit values per byte. The [model unpacker](https://github.com/svetzal/coco-llm/blob/main/src/6809/completion_policy_exp7.asm#L20-L53) separates each pair, restores the sign and writes one parameter per byte into RAM. Packing saves space in the file; inference uses the expanded values.
+
+The program switches the CoCo into all-RAM mode so it can use memory at addresses normally occupied by BASIC ROM. Keyboard polling still needs BASIC's routine, so the [keyboard wrapper](https://github.com/svetzal/coco-llm/blob/main/src/6809/completion_policy_exp7.asm#L55-L67) temporarily restores the ROM map, calls it, then returns to all-RAM mode. The beginning of that routine is:
+
+```text
+completion_policy_read_key
+        sta     EXP7_SAM_ROM_MAP
+        andcc   #$af
+        jsr     [EXP7_POLCAT]
+```
+
+The map change exposes ROM; `ANDCC` restores the interrupt environment expected by BASIC; `JSR` calls its keyboard routine. The remaining instructions preserve the returned key while restoring the model's memory map. None of this changes the learned weights.
+
+</aside>
 
 You type, press the right arrow, and it ranks your next word. Type THE MODEL CAN and it offers SUGGEST, BE, REMEMBER. Type RUN THE PROGRAM with the period and the top suggestion is the end-of-phrase token: it has learned that a period is usually the end. (My first interface hid that token, because the same number also meant no suggestion. The model ranked the end token first, but the interface displayed a different suggestion. I fixed the interface without retraining.)
 
