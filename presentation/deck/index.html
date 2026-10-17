@@ -114,7 +114,7 @@
   <aside class="notes">
     <p><strong>BLOCK 2 OF 10 - HOW IT WORKS - SLIDE 2/9</strong></p>
     <p>TWO WORDS TO NAME, and most of the room has heard both without ever being shown one.</p>
-    <p>TOKENIZING first: the machine does not have words, it has numbers, and a person chose which numbers.</p>
+    <p>TOKENIZING first: split the eighteen names into words, list the distinct words and assign each an identifier. The identifier selects a row; it is not a quantity.</p>
     <p>Ask the room for a word that is not in the vocabulary. There is no graceful answer, and that is the point. Full tokenizer exercise is on the table.</p>
     <p>CONTEXT WINDOW second, on the sliding rows. Those two boxes on the left are the context window. Point at them sliding: the window moves along and everything behind it is gone. This model's window is two tokens wide.</p>
     <p>Worth saying once, plainly: when people talk about a model with a 200,000 token context window, that is this, wider. Same word, same meaning. Do not labour it.</p>
@@ -226,9 +226,9 @@
     <p>First half is conceptual: one number can only say how much of one thing a word is. Three numbers give it a position in a space, so words can be close in more than one way at once.</p>
     <p>The width is where the scale comparison lives: GPT-3's embedding is 12,288 numbers long where ours is three. Same idea, more room. And when a vector database sells "embeddings", it is selling rows like the ones on the last slide, made for whole documents.</p>
     <p>Second half is the machine. Every extra number is another 29 by 3 multiplies per example, and a MUL costs 11 cycles at 0.89 MHz.</p>
-    <p>FRAGMENT 1 IS A CALLBACK to the first slide: a token is a whole word because I decided that. Here is the other choice, priced. Make each token a character and the model has to predict every letter: 12.8 million multiplies, 158 seconds of bare MUL against a 180-second budget. I built that one first, and rejected it. Words over letters is a 42-fold reduction — the biggest single decision in the model, and it is a tokenization decision, not an arithmetic one.</p>
+    <p>FRAGMENT 1 IS A CALLBACK to the first slide: this tokenizer uses whole words. Compare the cost of character tokens. Make each token a character and the model has to predict every letter: 12.8 million multiplies, 158 seconds of bare MUL against a 180-second budget. I built that one first, and rejected it. Words over letters is a 42-fold reduction — the biggest single decision in the model, and it is a tokenization decision, not an arithmetic one.</p>
     <p>THEN THE HONEST BIT, and do not skip it: six would have fit. The multiply floor at three is under four seconds. The machine was not the constraint here.</p>
-    <p>Three is the smallest we tried and it worked, and the rule was expand only when the evidence says quality is insufficient. It never said that. So the width is a decision somebody made, not a limit the hardware imposed. Hold that thought for the last slide.</p>
+    <p>Three was the smallest tested width that met the quality target. Six would fit the budget but double the multiplies. The width sweep did not justify that extra cost.</p>
     <p>SAY "FLOOR" OUT LOUD. These are multiply instructions only. Nothing here is a measured runtime.</p>
   </aside>
 </section>
@@ -258,7 +258,7 @@
     <p><strong>BLOCK 2 OF 10 - HOW IT WORKS - SLIDE 6/9</strong></p>
     <p>THE OTHER WORD EVERYONE HAS HEARD. Nobody has had it explained.</p>
     <p>I just chose 3 numbers per token. This is what that choice multiplies up to. Step the three lines and let the arithmetic do the work.</p>
-    <p>The 2 in the first line is the context window. Every term in these sums is a decision somebody made: how wide the window is, how many tokens exist, how many numbers describe each one.</p>
+    <p>The first term counts context positions, the second counts vocabulary entries and the third counts embedding dimensions. Multiplying them gives the number of values in the two embedding tables.</p>
     <p>174 is the two embedding tables from Where the numbers live. 87 is a second table, one row per word it can predict. 29 is a starting nudge per word. 290 in total, and every one accounted for.</p>
     <p>THE DEFINITION, say it plainly: a parameter is one number that training is allowed to change. That is all it has ever meant.</p>
     <p>Then the scale line. 290 against GPT-3's 175 billion (2020) and DeepSeek's 671 billion (2024). Do not editorialise; let them sit with it. Same word, same meaning.</p>
@@ -394,7 +394,7 @@
     <p>THE NEW COLUMN is the argument, measured over 200 draws: 91% at epoch 20, 28% at 60. Same 290 numbers, same arithmetic — only training length moved, and it slid from inventing to reciting.</p>
     <p>THE TRAP, do not skip: epoch 0 is 100% new and 0% a name. New is easy. New AND shaped is the game, and only the last column scores it.</p>
     <p>If asked:</p>
-    <ul><li>Right shape? On the slide: two to four tokens, first token one of the six makers (ACORN, APPLE, ATARI, COMMODORE, SINCLAIR, TANDY). Crude — TANDY TANDY TANDY passes. But written in EXP-002 before any sample existed, and only 3 of 197 passes repeat a token at epoch 20.</li><li>Train longer for better names? Like-a-name is 98% at 20 and saturates at 13. Longer buys recitation.</li><li>Why 20? EXP-002's sweep: useful band 13-25, peak 15 at 93%; twenty scores 90% and matches the 6809 build. And no, I did not tune the demo to flatter it.</li><li>Copy or create? Both — same machinery, and where a model lands between them is a training decision somebody made.</li></ul>
+    <ul><li>Right shape? On the slide: two to four tokens, first token one of the six makers (ACORN, APPLE, ATARI, COMMODORE, SINCLAIR, TANDY). Crude — TANDY TANDY TANDY passes. But written in EXP-002 before any sample existed, and only 3 of 197 passes repeat a token at epoch 20.</li><li>Train longer for better names? Like-a-name is 98% at 20 and saturates at 13. Longer buys recitation.</li><li>Why 20? EXP-002's sweep: useful band 13-25, peak 15 at 93%; twenty scores 90% and matches the 6809 build. And no, I did not tune the demo to flatter it.</li><li>Copy or create? The twenty-epoch run produced 18 copied names in 200 draws; the sixty-epoch run produced 143. More training shifted output toward reproducing the training names.</li></ul>
   </aside>
 </section>
 
@@ -734,7 +734,7 @@
     <p>The grid is its whole vocabulary, and the highlighted tokens are the only survivors from the first model: 64, COLOR, COMMODORE, COMPUTER, and the boundary. Different reading material, almost entirely different words.</p>
     <p>THE CALLBACK, fragment one: COMMODORE was 13 in the first model. Here it is 9. Alphabetical accident, both times. The identifier is still just a name, and nothing carried over — same word, different number, different rows, learned from scratch.</p>
     <p>Fragment two is the numbers: more words, more parameters (still ten per token — the same arithmetic from What a parameter is), fewer examples, more epochs. Eighty epochs is a choice, the way twenty was — and fragment three says what kind.</p>
-    <p>SAY THE OVERFIT OUT LOUD, because someone sharp will notice the answers never vary. Eighty epochs on eight lines memorizes them: five of the six prompted completions are corpus lines, verbatim. Block 2 called recitation the failure — for a model whose job was inventing. This model's job is completing famous slogans, so recitation IS the assignment, and the experiment's called shot said so up front: five recognizable continuations, at least one blend. Whether overfitting is a bug is a decision about the task. Hold that for the last slide.</p>
+    <p>SAY THE OVERFIT OUT LOUD, because someone sharp will notice the answers never vary. Eighty epochs on eight lines memorizes them: five of the six prompted completions are corpus lines, verbatim. Block 2 called recitation the failure — for a model whose job was inventing. This model's job is completing famous slogans, so recitation IS the assignment, and the experiment's called shot said so up front: five recognizable continuations, at least one blend.</p>
     <p>The other reason answers never vary: greedy decoding, temperature zero, same seed. That is the held-fixed control, not a limitation.</p>
     <p>Then the handoff: with THIS model trained and frozen, we change exactly one thing.</p>
   </aside>
@@ -897,16 +897,16 @@
     </p>
     <p class="cap fragment" data-fragment-index="5">
       The rules are three lines: uppercase everything, keep words and
-      numbers whole, give six marks tokens of their own. I chose what
-      counts as a token.
+      numbers whole, give six punctuation marks tokens of their own. A period
+      then occupies a context position and can predict an ending.
     </p>
   </div>
   <aside class="notes">
     <p><strong>BLOCK 5 OF 10 - THE SIZE - SLIDE 2/4</strong></p>
     <p>TOKENIZING, ROUND THREE, and this time the ceiling is physical. Block 2 chose 29 word tokens. Block 4 chose 38. This model wants real sentences, and its identifier is one byte, so the whole vocabulary — words, punctuation, the boundary — caps at 255. The budget is the byte.</p>
-    <p>Step the seats. One for the boundary. Six for punctuation — and that is the interesting decision: a period becomes a TOKEN, sitting in the context window like any word. That is how a model can learn that sentences stop, and what tends to come after a stop. The remaining 248 seats go to the words the corpus needs most.</p>
+    <p>Step the seats. One for the boundary. Six for punctuation — and that is the interesting decision: a period becomes a TOKEN, sitting in the context window like any word. That is how a model can learn that sentences stop, and what tends to come after a stop. The remaining 248 entries go to the most frequent words in the training data.</p>
     <p>The tokenized sentence is the payoff: RUN THE PROGRAM period is FOUR tokens, and the demo two slides from now will predict the end-of-phrase token right after that period.</p>
-    <p>If the scale question comes: GPT's tokenizer plays the same game with about 100,000 seats, and the seats are still decisions — that is why it once split words strangely and why it counts letters badly. Different budget, same committee.</p>
+    <p>If the scale question comes: modern tokenizers can use word pieces, so an unfamiliar word can be represented with several existing tokens. This whole-word tokenizer cannot do that.</p>
     <p>Callback available if wanted: the table's "write your name" card. 248 word seats means most names in this room are still unsayable.</p>
   </aside>
 </section>
@@ -960,7 +960,7 @@
     <p>Read the two scores in the demo's own terms. Right word in the top-three popover: 59.3% became 60.0% — four times the parameters, seven tenths of a point. Typing saved by accepting suggestions: 58.8% DOWN to 51.7%. Let that land in silence for a beat.</p>
     <p>BOTH CALLED SHOTS MISSED, and say so with some pride: the 8 KiB model called 70% top-three and got 59.3. This one called a 60% typing-saved gate and got 51.7. Failed hypotheses, useful bounded prototypes — both can be true, and that is what honest measurement looks like.</p>
     <p>SAY THE LABEL: offline simulations on held-out text. Nobody has measured the physical keyboard.</p>
-    <p>The landing: size is a decision with a bill, and the bill does not buy what people assume. Same lesson at every scale, and hold it for the last slide.</p>
+    <p>Compare the completion metrics: the larger model adds vocabulary and context, but the estimated typing saved falls. More parameters did not improve both task measures.</p>
   </aside>
 </section>
 
@@ -1068,9 +1068,9 @@
     <p>WALK THE PICTURE FIRST, top to bottom: the training title BALANCE OF TERROR, the frame it kept, blank-OF-blank, and the title it dealt, BALANCE OF BABEL. Point at the gaps — that underline is the shape. BABEL came from JOURNEY TO BABEL, so every word is real and the title is not.</p>
     <p>THE EXPLAINER, after the titles are dealt. Step the split: 400 bytes of model hold the shape, 1,333 hold the dictionary, 258 hold the rules — and no learning ever touched the last two.</p>
     <p>THE RULES ARE THE FUN, and each one has a failure worth saying out loud. Without rule 1 it writes TRISKELION THE MAN TRAP. Without rule 2 it writes A TRIBBLES. Rule 3 exists because a machine advertised as inventing titles must never quietly deal a real one.</p>
-    <p>Say what the rules are made of: simple lookups in small tables, and every one is a check a person decided to write. Three more decisions for the last slide.</p>
+    <p>Point to the three constraint tables. They reject invalid transitions, invalid name slots and matches to real titles. These constraints are fixed; training changes only the model parameters.</p>
     <p>HOW THEY FACTOR IN, one sentence: the model proposes, the rules throw out, the dictionary fills in. When a big model ships with guardrails bolted around it, that is this same arrangement with more zeros.</p>
-    <p>CALLBACK worth one line: this is hallucination as a product. Ask this machinery for facts and every dealt screen is an error; ask it for invention and they are the deliverable. Which one you get was a decision about the task.</p>
+    <p>CALLBACK worth one line: this is hallucination as a product. Ask this machinery for facts and every dealt screen is an error; ask it for invention and they are the deliverable.</p>
     <p>When output looks creative, ask what is holding the shape, what is holding the words, and who wrote the rules. Here you can point at all three. In a large model the same split exists; you just can't point at it.</p>
   </aside>
 </section>
@@ -1120,8 +1120,8 @@
     <p class="cap fragment" data-fragment-index="6">
       Held fixed throughout: the architecture, the starting numbers, the
       training budget, the vocabulary, the sampling seeds.
-      <strong>Nobody chose to make the fourth one a Tandy fan. Laying the
-      collections end to end did it.</strong>
+      <strong>Grouping the examples by maker ends each pass with Tandy
+      and produces 14 Tandy names in 20 draws.</strong>
     </p>
   </div>
   <!-- /FIGURE:bias -->
@@ -1134,10 +1134,10 @@
     <p>THEN THE HARDER HALF, and this is the slide's reason to exist. The last two rows train on THE SAME 54 NAMES, and now the read bars show it: three equal blocks in file order, or fifty-four fine stripes. Balanced either way. The only difference is the order.</p>
     <p>Concatenated, it comes out a Tandy fan: 14 of 20, indistinguishable from the model that only ever saw Tandy machines. Tandy went last, and last is what stuck.</p>
     <p>Interleaved, the same data spreads: 10, 6, 3.</p>
-    <p>LAND IT: nobody chose to make that fourth model a Tandy fan. Nobody wrote a preference into it. Somebody decided how to lay the files out, and that was the decision, and they almost certainly did not know they were making it.</p>
+    <p>Compare the last two runs. Both contain 18 names per maker. Grouping the examples by maker ends every pass with Tandy and produces 14 Tandy names in 20 draws. Interleaving the same examples produces a more balanced sample.</p>
     <p>Also worth a beat: concatenated ends at loss 2.18 and interleaved at 0.88. The bad ordering trained worse as well as more narrowly.</p>
-    <p>IF FINE-TUNING COMES UP: fine-tuning is more of exactly this — training that moves the weights, on data somebody chose. A company fine-tuning a model on its own documents is choosing training data, and it inherits every trap on this slide, ordering included.</p>
-    <p>Ask which human decision produced each row. DO NOT ANSWER IT.</p>
+    <p>IF FINE-TUNING COMES UP: fine-tuning updates an existing model’s weights through further training. A company fine-tuning a model on its own documents is choosing training data, and it inherits every trap on this slide, ordering included.</p>
+    <p>Ask which training-data difference explains each row. Let the audience compare the paired bars.</p>
   </aside>
 </section>
 
@@ -1283,7 +1283,7 @@
     <p>Step the split like the title machine's: seed, melody, band, performance. The melody line is the model; everything else is written rules. Same shape as the fake titles - learning where learning pays, rules where a person knows better.</p>
     <p>WHY COMPOSE FIRST: the player eats every cycle the 6809 has - the sample loop IS the machine while it runs, and since EXP-018, the steady sample clock, every sample costs exactly the same. So it thinks, then performs. No modern machine hides this from you; it just does it faster.</p>
     <p>THE STAGING RULE: this is a CoCo 3 in fast mode, and nothing runs faster than the machine without being named. Name it here, before Enter. If the fallback CoCo 1 build is running instead, say that too: 4,566 samples a second, not 11,188.</p>
-    <p>THE LANDING: the loop never knew it was doing words. A token stood for a word, then a note. What it stands for was a decision, a person's decision. Then one more slide, the chip it just ran on, and the close.</p>
+    <p>THE LANDING: word tokens generated names; musical-event tokens generated a melody continuation. Both use next-token prediction. Then one more slide, the chip it just ran on, and the close.</p>
   </aside>
 </section>
 
@@ -1332,7 +1332,7 @@
     <p>CALLBACK to block 3, first fragment: the room spent two slides on the sign correction. On this chip it does not exist. MULD is signed. Sixteen instructions and 93 cycles become five and 43.</p>
     <p>SECOND FRAGMENT, the honest half: the extra registers were worked out for the music loop and bought six percent, so that rewrite was never built. EXP-016, the register-resident loop, rejected on arithmetic. Nobody made this chip faster at everything. They made it faster at one operation, which is the operation this workload spends its time inside. That is what an accelerator is, and a GPU is that decision repeated until it fills a building.</p>
     <p>THIRD FRAGMENT closes the loop on what they heard: 11,188 samples a second on this chip against 4,566 on the CoCo 1. The CoCo 1 build exists and plays the same tune; it is the fallback, make block9-coco1.</p>
-    <p>THE LANDING, and it is the block's: the loop never knew it was doing words. A token stood for a word, then a note, and the chip underneath was a decision too. What a token stands for was a person's decision, which is the wrap-up.</p>
+    <p>THE LANDING: the model generates the melody continuation; written rules supply the accompaniment; the sample loop performs the result. Keep those roles distinct before the wrap-up.</p>
     <p>DO NOT QUOTE A WHOLE-RUN SPEEDUP. Only the multiply was timed. The full twenty-epoch training run has not been measured on the 6309, and the multiply is not the whole run.</p>
     <p>If asked why the CoCo 1 is not here: no cable for its video today. It ran; the photo in block 1 is it. The emulator on the projector is a CoCo 1 at its own clock for every block but this one.</p>
   </aside>
@@ -1364,7 +1364,7 @@
   <aside class="notes">
     <p><strong>BLOCK 10 OF 10 - WRAP UP - SLIDE 1/2</strong></p>
     <p>One line per block, read at speed. Do not re-explain any of them; the room saw them.</p>
-    <p>Land on the last line. Not "language models are harmless" and not "no job will change." The durable claim is smaller: the mechanism is understandable, the limitations are observable, and every one of them traces back to a person who decided something.</p>
+    <p>Return to the names checkpoints: loss fell while copying increased. Checking the training metric alone would have missed the decline in useful inventions. Close with a bounded task, relevant context and a way to check the result.</p>
   </aside>
 </section>
 

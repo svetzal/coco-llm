@@ -166,8 +166,8 @@ not stop walking. A single card listing all 29 tokens:
 > These are all the words this computer has. Every one of them. Write your name.
 
 They cannot. Neither can the CoCo write `IPHONE`, or `THINKPAD`, or `STACEY`.
-Vocabulary is a decision a person made before any learning happened, and it
-fixes the limits of what the model is able to think about at all.
+This whole-word vocabulary has no token for those names, so the model cannot
+represent or generate them. Training cannot add a missing vocabulary entry.
 
 Ten seconds, no setup, no dice, and it lands before anyone has said the word
 "intelligence."

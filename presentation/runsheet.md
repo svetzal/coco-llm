@@ -106,9 +106,8 @@ asks questions the block stretches, and that is what it is for.
 Blocks 4 and 7 repeat one sentence deliberately: *we changed exactly one
 thing*. That repetition is the spine of the talk, and block 5 carries the
 sentence inside its evidence: the is-bigger-better question is answered by
-a controlled pair where only the size moved. The prompt, the size, and the
-training data are three different levers, and each one traces to a person
-who set it. The store separation the spine used to carry — context is not
+a controlled pair where only the size moved. The prompt changes context; the model design changes capacity and cost;
+training data changes the weights. The store separation the spine used to carry — context is not
 weights — now lives in block 4's held-fixed line and block 5's context
 tie, and EXP-011, the context-editing attention head, demonstrates it
 one-on-one at the table.
@@ -229,7 +228,7 @@ Every number in every figure is exported from the reference model by
 
 1. **What is a word?** Name both terms the room arrived with. Cutting text into
    countable pieces is **tokenizing**; the pieces are **tokens**; here a token
-   is a whole word because we chose that. Then, on the sliding rows, the two
+   is a whole word rather than a character or word fragment. Then, on the sliding rows, the two
    boxes it looks at are the **context window**, two tokens wide, and it
    slides. Say once that a model advertising a 200,000-token window means this,
    wider — and that the sliding is why a long chat seems to forget its own
@@ -252,7 +251,8 @@ Every number in every figure is exported from the reference model by
    callback: character tokens instead of word tokens would cost 12.8 million
    multiplies against a 180-second budget, and we built that one first and
    rejected it. Then the admission that **six would have fitted**. Three is
-   a decision, not a limit. Hold that for block 10.
+   the smallest tested width that met the quality target; six would cost
+   twice as many multiplies.
 5. **What a parameter is.** `2 x 29 x 3` plus `29 x 3` plus `29` is 290,
    counted out. Then the definition: one number training is allowed to change.
    Then GPT-3's 175 billion, without editorial.
@@ -416,8 +416,7 @@ completions are corpus lines verbatim, exactly as EXP-005, the prompted
 marketing completions, called its shot — five recognizable continuations,
 at least one blend. Recitation was block 2's failure mode because that
 model's job was inventing; this model's job is slogans the room
-recognizes. Whether overfitting is a bug is a decision about the task,
-and that lands in block 10's lap where it belongs.
+recognizes.
 
 Then the experiment. The slide teaches; the machine proves it. Read the
 controls out loud first:
@@ -456,8 +455,8 @@ vocabulary caps at 255 seats: one for the boundary, six for punctuation
 word — which is how a model can learn that sentences stop), and 248 for
 words, 71 more than EXP-006 had. `RUN THE PROGRAM.` tokenizes to four
 tokens on screen, and the demo pays it off two slides later when the
-period predicts the stop. The closing line is the first slide's, matured:
-a token is what we chose.
+period predicts the stop. Contrast the punctuation tokens with the names
+model, which represents only words and the boundary.
 
 The block promotes the practical branch to the stage. The call: a model
 over a hundred times the size of the one that trained live will rank your
@@ -516,21 +515,21 @@ generalize from. It memorized a shape.
 
 One callback earns its sentence: this is hallucination as a product. Asked
 for facts, these screens would be errors; asked for invention, they are the
-deliverable. Which one you get was a decision about the task.
+deliverable.
 
 The block runs corpus, call, demo, explainer. The cue slide calls the
 shot — 400 bytes that never learned a word are about to deal plausible
 titles — the machine deals them, and the explainer slide "Improved With Simple
 Rules" opens with a picture of the shape itself: BALANCE OF TERROR read from
-the corpus, the names lifted out to leave ___ OF ___, and BALANCE OF BABEL
+the corpus, the names lifted out to leave `___OF___`, and BALANCE OF BABEL
 dealt back out of the gaps (both titles are real — the figure is derived from
 the corpus file and the exported demo screen). Under it, the three-way split: 400 bytes of learned shape, 1,333 of
 hand-written dictionary, and 258 of rules, with the rules laid out row by
 row alongside the failure each one vetoes — the transition mask (else
 TRISKELION THE MAN TRAP), the slot grammar (refuses A TRIBBLES and THE
 GOTHOS), and the fingerprints that keep it from dealing a real title. The
-landing: the model proposes, the rules dispose, the dictionary supplies —
-and every veto is a decision a person wrote down.
+landing: learned parameters propose a shape, explicit constraints reject
+invalid combinations, and the dictionary supplies the names.
 
 Note the second scenario cost. This is the one place the talk leaves the
 vintage-computer example, so get in and out.
@@ -561,14 +560,15 @@ sit side by side: solid colour in, solid colour out; three blocks end to end
 in, one colour out; fifty-four stripes in, a spread out. Tandy went last, and last is what
 stuck. Interleaved, the same data spreads: 10, 6, 3.
 
-Land it plainly. Nobody chose to make that fourth model a Tandy fan. Nobody
-wrote a preference into it. Somebody decided how to lay the files out, that
-was the decision, and they almost certainly did not know they were making it.
+Compare the last two runs: both contain 18 names per maker. Grouping them
+by maker puts Tandy last on every pass and produces 14 Tandy names in 20
+draws. Interleaving the same examples produces a more balanced sample.
 
 Worth one more beat if there is time: concatenated ends at loss 2.18 and
 interleaved at 0.88. The bad ordering trained worse as well as more narrowly.
 
-Ask which human decision produced each row. Do not answer it.
+Ask which training-data difference explains each row. Let the audience
+compare the paired bars.
 
 ### 8. Now you play it
 
@@ -635,19 +635,17 @@ own 1883 title page, one beat, before the corpus slide. `make block9-coco1` is t
 it is the one playing, say that instead. The steady-clock performer has been
 heard on the CoCo 3 and preferred; on the CoCo 1 it has not been heard yet.
 
-The landing sets up the close: the loop never knew it was doing words, and
-what a token stands for was a person's decision.
+The landing returns to tokenization: replacing word tokens with musical
+events lets next-token prediction generate a melody continuation.
 
 ### 10. Wrap up
 
 **On screen:** slides.
 
 Two slides. First the recap, one line per block, read at speed without
-re-explaining any of them. It lands on the last line: someone chose the task,
-the data, the budget, and what counts as good enough. Not "language models
-are harmless" and not "no job will change." The durable claim is smaller: the
-mechanism is understandable, the limitations are observable, and every one
-of them traces back to a person who decided something.
+re-explaining any of them. Return to the names: lower loss eventually produced
+more copied names and fewer useful inventions. Close with the practical
+requirement to check output against the task, not just the training metric.
 
 Then the coordinates, left up for questions: the repository with every
 experiment and this deck, email, and the web site.
@@ -691,7 +689,6 @@ stage: the CoCo 1 on `LLM04` (or `TITLES` once a run has finished, since
 neither needs a hand) and the CoCo 3 on `RPSLS` with `R` pressed, which is
 the one a visitor can play without instructions. Everything else is a
 `LOADM` away when Stacey is back at the table.
-
 
 The table is not the overflow bin, and since the talk projects an emulator it
 now holds the only real hardware in the building. That is a promotion. It gets

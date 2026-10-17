@@ -40,7 +40,7 @@ else is arithmetic over that state.
 
 Each row names the block, says what it does in the words the deck already
 uses, gives the arithmetic in this model, says what the CoCo does for it, and
-names the decision a person made there.
+identifies the configurable setting or design constraint.
 
 | Block | In words | Arithmetic, in this model | On the CoCo | Decision |
 | --- | --- | --- | --- | --- |

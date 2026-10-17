@@ -1501,8 +1501,8 @@ def figure_bias(trace: dict) -> str:
     <p class="cap fragment" data-fragment-index="6">
       Held fixed throughout: the architecture, the starting numbers, the
       training budget, the vocabulary, the sampling seeds.
-      <strong>Nobody chose to make the fourth one a Tandy fan. Laying the
-      collections end to end did it.</strong>
+      <strong>Grouping the examples by maker ends each pass with Tandy
+      and produces 14 Tandy names in 20 draws.</strong>
     </p>
   </div>"""
 

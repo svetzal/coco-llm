@@ -51,8 +51,8 @@ has been answered on camera.
 ### 2. What the machine thinks a word is
 
 - Map: TRAINING DATA and TOKENIZE.
-- The one thing: a token is whatever a person decided it is, and here it is
-  a whole word.
+- The one thing: this tokenizer assigns identifiers to whole words; a
+  character tokenizer would instead require a prediction for every letter.
 - Runs: the corpus, `experiments/data/EXP-001-computer-names.txt`, 18 names
   that become 29 tokens and 58 examples. `uv run python
   tools/export_deck_traces.py` writes the token identifiers the deck shows.
@@ -113,7 +113,7 @@ has been answered on camera.
 
 - Map: TARGET, COMPARE, GRADIENT and UPDATE.
 - The one thing: the share it gave the right answer, minus 100%, times what
-  each weight contributed, times a rate somebody chose.
+  the corresponding context value, times the learning rate.
 - Runs: `uv run python tools/export_shift_trace.py`, one real weight update
   bit by bit, and `tools/export_deck_traces.py` for the step figure's
   numbers.
@@ -197,8 +197,8 @@ has been answered on camera.
   `src/reference/run_bias_demo.py` is the experiment.
 - Show: Apple, Commodore and Tandy fans; the same examples concatenated and
   interleaved. Everything held but the data.
-- Say plainly: fine-tuning is more training on chosen data. The wonder is
-  the people who wrote the training data.
+- Say plainly: fine-tuning updates existing weights through further training.
+  The selection and ordering of its examples can change the output bias.
 - Surface: post first.
 
 ## Part five: the same machinery, elsewhere
@@ -282,8 +282,8 @@ has been answered on camera.
 ### 17. What it is for
 
 - Map: the whole map, lit.
-- The one thing: the mechanism is understandable, the limitations are
-  observable, and every decision traces to a person.
+- The one thing: task-specific checks are needed because lower training loss
+  does not guarantee more useful output.
 - Runs: `make block10`. The wrap-up slide and the learning journey's closing
   sections.
 - Show: the distinctions the talk kept explicit: prediction is not

@@ -127,8 +127,7 @@ eight lines memorizes them, and five of the six completions are corpus
 lines verbatim. The called shot asked for exactly that — five recognizable
 continuations and at least one blend — because this demo's job is slogans
 the room recognizes. Recitation was the failure in the names model and is
-the assignment here. Whether overfitting is a bug is a decision about the
-task.
+the assignment here.
 
 Two prompts establish the lesson. Use `POWER WITHOUT` → `THE PRICE` — Atari's
 ST-era slogan — as an optional third result, or let the room explore the
@@ -513,8 +512,8 @@ after dealing.
 >
 > And this is hallucination as a product. Ask this machinery for facts and
 > every one of these screens is an error. Ask it for invention and they are
-> the deliverable. Same machinery — which one you get was a decision a person
-> made about the task.
+> the deliverable. Invented titles satisfy this demonstration; they would
+> be errors in an episode catalogue.
 
 ### Transition to the bias slide (stage) or the table
 
@@ -601,9 +600,9 @@ the reset beat.
 ### Teaching point for EXP-013
 
 > 100 bytes. Two tables. No neural network anywhere in there — we tried
-> models, and a tiny table beat every one of them. Matching the machinery to
-> the job is a decision a person makes, and "no model" was the right call
-> here.
+> models, and a tiny table beat every one of them. The table also updates
+> with an increment, so the neural model added cost without improving the
+> measured result.
 
 Invite whoever played to the table: the real machine will happily lose to
 them again.
@@ -653,8 +652,8 @@ Let a whole phrase play before talking over it. Point at the cursor: it is
 drawn by the same event stream that drives the voices, so what is heard and
 what is pointed at share one clock.
 
-> Nothing in the loop knows this is music. A token stood for a word, then a
-> note. What it stands for was a decision. Mine.
+> The names model predicts word tokens. This model predicts musical events.
+> The token sequences differ, but both models minimize next-token loss.
 
 ### After the tune
 

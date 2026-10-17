@@ -60,6 +60,11 @@ same applies to any other verb that lends the machine a mind it does not have.
 
 Do not anthropomorphize any algorithms or machine learning concepts.
 
+Explain design choices through their specific constraints, tradeoffs and
+observed consequences. Preserving authorship does not require a repeated
+reminder that people make decisions. Delete that reminder when the example
+already shows the choice; do not replace it with a synonym for intentionality.
+
 ## Never write a bare EXP number
 
 `EXP-004` names nothing. A reader who does not already hold thirteen experiment

@@ -56,8 +56,8 @@ The presentation has five connected teaching threads:
    interleaving the same balanced examples shows that ordering matters too.
 3. **Limits and usefulness:** plausible output is not understanding or truth,
    but a bounded model can still do a bounded job well.
-4. **Human agency:** people choose the task, data, training procedure, success
-   criteria, verification, and acceptable consequences.
+4. **Task criteria:** the names demo needs new, right-shaped output. Lower
+   loss eventually increases copying, so the checkpoints measure both.
 5. **Context and attention:** training teaches a matching operation, a prompt
    supplies temporary facts, and attention selects a relevant record without
    adding that fact to the model's weights. EXP-011, the context-editing

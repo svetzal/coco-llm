@@ -141,8 +141,8 @@ tiny. The essential handoff is the same: text outside the model becomes token
 numbers inside the model.
 
 This also reveals a limitation before discussing intelligence: the CoCo cannot
-even represent a word that is absent from these 29 entries. Tokenization is a
-human design decision about which distinctions the model is able to see.
+even represent a word that is absent from these 29 entries. With whole-word tokenization, a missing word cannot be assembled from
+smaller tokens.
 
 ### Can a 45-year-old computer learn?
 
@@ -455,9 +455,11 @@ start
         ...                     ; gallery or prompt workbench
 ```
 
-The interesting lines name the human choices. EXP-004 uses the narrow multiply
+The drivers select different numeric kernels and generation policies.
+EXP-004, the live training run, uses the narrow multiply
 its measured values permit, starts from `# #`, prevents an immediate ending,
-and samples a gallery. EXP-005 needs the wider multiply, accepts the audience's
+and samples a gallery. EXP-005, the prompted marketing completions, needs
+the wider multiply, accepts the audience's
 two-word context, permits an immediate ending, and greedily picks the strongest
 continuation.
 
@@ -604,9 +606,9 @@ repetition, order, initialization, and sampling all participate in the observed
 result. Including everyone in the input does not guarantee balance in the
 output.
 
-Ask: who selected the data, chose the order, defined success, and decided the
-result was acceptable? Those are human decisions hiding behind model
-behaviour.
+Ask whether the examples are grouped by maker or interleaved. The same
+manufacturer totals produced different output distributions, so checking
+those totals alone did not detect the ordering effect.
 
 ### What are embeddings and layers doing?
 
@@ -704,9 +706,9 @@ Language models can replace or accelerate portions of work. They do not bring
 their own purpose, care about consequences, accept accountability, recognize
 all the context they are missing, or decide which outcomes matter.
 
-The CoCo can invent a computer name. A person chose the problem, assembled the
-examples, designed the model, judged the output, and decided what the
-demonstration meant.
+In the computer-names demonstration, the success test counts new, right-shaped
+names. Training minimizes loss instead. The checkpoints show why these two
+measures must be checked separately.
 
 The durable human skill is not typing every token personally. It is framing
 problems, supplying context, noticing what is missing, evaluating consequences,
@@ -1034,6 +1036,5 @@ mystery → mechanism → delight → limitation → agency
 ```
 
 Do not argue that language models are harmless or that no job will change.
-Demonstrate something more durable: the mechanism is understandable, its
-limitations are observable, and people can make intentional choices about
-where it belongs.
+Demonstrate how to inspect the mechanism, measure its limitations and check
+output against a specific task.
