@@ -90,8 +90,10 @@ else
   if [ -z "$RECT" ]; then
     # The make targets test that $XROAR is an executable, so options cannot ride
     # in the variable; a wrapper adds them.
+    EMULATOR="${XROAR:-/Applications/XRoar.app/Contents/MacOS/xroar}"
+    [ -x "$EMULATOR" ] || EMULATOR=$(command -v xroar)
     WRAP="$OUT/.xroar-placed"
-    printf '#!/bin/sh\nexec %s -geometry %s "$@"\n' "$(command -v xroar)" "$GEOM" > "$WRAP"
+    printf '#!/bin/sh\nexec "%s" -geometry %s "$@"\n' "$EMULATOR" "$GEOM" > "$WRAP"
     chmod +x "$WRAP"
     export XROAR="$WRAP"
   fi

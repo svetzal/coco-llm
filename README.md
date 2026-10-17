@@ -138,7 +138,7 @@ what that machine has; see "Platforms" for what is known about anything else.
 | [uv](https://docs.astral.sh/uv/) | runs every Python step; installs Python 3.11+ and the pinned packages itself | `brew install uv` |
 | [LWTOOLS](https://www.lwtools.ca/) (`lwasm`) | the 6809 and 6309 cross-assembler | `brew install lwtools` |
 | [Rust](https://rustup.rs/) (`cargo`) | builds the pinned 6809 simulator that runs the assembly tests | `brew install rustup` then `rustup-init` |
-| [XRoar](https://www.6809.org.uk/xroar/) | whole-machine CoCo emulation, for the interactive demos and the machine-level checks | `brew install xroar` |
+| [XRoar](https://www.6809.org.uk/xroar/) | whole-machine CoCo emulation, for the interactive demos and the machine-level checks | Install `XRoar.app` in `/Applications` |
 
 The signage image and the exhibit cards need two more: Docker Desktop and
 Google Chrome. Neither is needed for the model, the tests, or the talk.
@@ -210,14 +210,16 @@ in the same file; commit first.
 builds the disk images and loose files for a CoCo SDC card, and
 `make sdcard-install DEST=/Volumes/COCO` copies them to a mounted card and
 verifies every byte. The one disk that needs Toolshed's `decb` reads it from
-`DECB`, which you can set in the environment or on the command line. The big-screen slideshow and its Raspberry Pi image are
+`DECB`, which you can set in the environment or on the command line. The
+big-screen slideshow and its Raspberry Pi image are
 built from [`signage/`](signage/README.md). The talk itself is
 [`presentation/runsheet.md`](presentation/runsheet.md).
 
 ### Platforms
 
 **macOS, Apple silicon** is the only platform this has run on. The Makefile
-defaults assume it: XRoar is looked up on `PATH` and then in Homebrew's keg,
+defaults assume it: XRoar uses `/Applications/XRoar.app/Contents/MacOS/xroar`
+when installed, then falls back to `PATH`,
 `make block1` opens the deck with `open`, and the SD card mounts under
 `/Volumes`.
 
