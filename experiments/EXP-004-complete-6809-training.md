@@ -132,6 +132,14 @@ The trained gallery uses eleven consecutive seeds, 6809 through 6819. Seed
 ends with `+`, while the complete inference continues in memory; the following
 row is never overwritten.
 
+### Physical hardware timing
+
+On 2026-10-17, Stacey confirmed that the full training run had been timed
+several times on physical hardware. The observed duration was a little over
+a minute, agreeing with the calculation and the emulator run at the 1981
+clock rate. This records the reported repeated hardware observation; the
+approximately 75-second cycle-model figure below remains a projection.
+
 ### Multiply range
 
 Instrumentation of the exact 20-epoch reference run found:
@@ -151,11 +159,9 @@ Those measured bounds support the optimized kernel's use of the exact low
 Supported.
 
 The complete training and generation path now runs in 6809 assembly and is
-bit-exact with the integer reference for the controlled corpus. Its projected
-stock-clock runtime is comfortably inside three minutes. The approximately
-75-second figure is a cycle-model projection, not a cueing or screenshot
-schedule; emulator wall-clock behaviour and physical hardware still require
-direct measurement.
-
-The next evidence step is to inspect the on-screen XRoar run interactively, then
-spot-check correctness and timing on the physical CoCo 1 and CoCo 3.
+bit-exact with the integer reference for the controlled corpus. The cycle model
+projects approximately 75 seconds at the stock clock. Repeated physical
+hardware timings, confirmed by Stacey on 2026-10-17, put the full training run
+at a little over a minute, in agreement with the calculation and emulator.
+The measured duration is comfortably inside the three-minute demonstration
+budget.
