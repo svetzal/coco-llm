@@ -57,7 +57,15 @@ Each example takes 261 multiplies, 58 examples a pass, 20 passes: 302,760 multip
 
 Space splits in two. The bytes needed to use the trained model, the forward pass and the die and the 580 bytes of weights, come to 2,516. The bytes needed to train it, the loops and the nudges and the 58 examples and the progress display, are another 730 on top, and none of them are needed once the run ends. Training needs code and data that inference can leave out. A released set of weights likewise does not include the entire system used to train it.
 
-## The multiply
+The model uses fixed-point numbers: integers that stand for fractions. Updates can lose fractional precision, a form of quantization. The processor details below show where that precision goes and how the CoCo executes the update.
+
+<aside class="hardware-detail" aria-labelledby="hardware-detail-title">
+
+<h2 id="hardware-detail-title">Inside the 6809 / 6309</h2>
+
+This section follows the processor instructions for multiplication and weight updates. [Continue to the next post](#after-hardware-detail) if you're following the model explanation.
+
+### The multiply
 
 The 6809 has one multiply instruction, `MUL`. It takes two bytes, each 0 to 255, and produces their product, 0 to 65,025. Eleven clock cycles. It treats both inputs as unsigned.
 
@@ -101,7 +109,7 @@ There is one case the ten lines above get wrong, and the routine's [last five li
 
 When the factor is negative, `MUL` cannot see that. It takes minus 121 as 135, because those are the same eight bits, and 135 is 256 more than minus 121. So the product is too big by 256 times the multiplier. In sixteen bits, 256 times anything is that thing moved up into the high byte. So the whole error is the multiplier's low byte, sitting one byte too high, and one subtraction from the high byte takes it out. Minus 121 times 60: `MUL` makes 135 times 60, which is 8,100, bytes 31 and 164. Subtract 60 from the 31 and you have 227 and 164, which is minus 7,260. (That pair is a worked example, not a step from the run; it sits inside the range the run measured.)
 
-## The learning rate, in eight instructions
+### The learning rate, in eight instructions
 
 The multiply hands back minus 6,344. That is the raw nudge, and it is far too big. The rate I chose, 0.0625, is a sixteenth, and [here it is](https://github.com/svetzal/coco-llm/blob/main/src/6809/training.asm#L133-L140):
 
@@ -134,11 +142,11 @@ SINCLAIR's weight was 683. Subtract minus 397 and it is 1,080. On the CoCo a wei
 
 Why a sixteenth and not 0.1 or 0.03? Because a shift is two cycles and the 6809 has no divide. The learning rate, the number everyone tunes, is on this machine a choice about which instructions exist. A rate of one eighth would be one fewer pair.
 
-## The same bits, two readings
+### The same bits, two readings
 
 Look at the two routines side by side. `MUL` read minus 121 as 135. `ASRA` read minus 6,344 as negative and kept the sign. Same kind of bits in both cases; the sixteen bits of minus 6,344 read as 59,192 if you take them unsigned. Nothing in the bits says which. The instruction you choose decides, and that is why the multiply needed a correction and the shift did not.
 
-## The chip that has the instruction
+### The chip that has the instruction
 
 The CoCo 3 on my exhibit table has a Hitachi 6309 in it. It runs 6809 code as it is, and in its own native mode it has instructions the 6809 does not. One of them is `MULD`, a signed 16-by-16 multiply, in one instruction.
 
@@ -155,6 +163,8 @@ Every row computed the same checksum as the Mac. Native mode alone buys 1.17x. T
 
 That is the multiply, timed on its own. The multiply is [about 46%](https://github.com/svetzal/coco-llm/blob/main/experiments/EXP-014-6309-multiplier.md#L153-L172) of the training run, so on the whole run `MULD` should be worth about 1.26x, and I have not measured that. The measured speedup applies to the multiply benchmark. The rest of the training loop limits how much that instruction can improve the whole run.
 
-Next post: three things a person can change without touching the loop. The two words it starts from, the size, and the training data.
+</aside>
+
+<p id="after-hardware-detail">Next post: three things a person can change without touching the loop. The two words it starts from, the size, and the training data.</p>
 
 <!-- Draft voice check (remove before publication): Keeps the checkpoint results and assembly as the argument. Cuts repeated conclusions and signalled importance; first person names design choices already documented in the draft. -->
